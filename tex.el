@@ -9096,14 +9096,18 @@ user query is skipped and the process is aborted right away."
         (while (> (point) pt)
           (end-of-line 0)
           (when (and (memq (- (point) (line-beginning-position)) '(79 80))
-                     ;; Heuristic: Don't delete the linebreak if the next line
-                     ;; is empty or starts with an opening parenthesis, or if
-                     ;; point is located after a period and in the next line no
-                     ;; word char follows.
+                     ;; Heuristic: Don't delete the linebreak if:
+                     ;; - the next line is empty or starts with an
+                     ;; opening parenthesis, or
+                     ;; - point is located after a period and in the
+                     ;; next line no word char follows, or
+                     ;; - next line contains a TeX or LaTeX error (see
+                     ;; also regexp in `TeX-parse-error', bug#82313)
                      (not (memq (char-after (1+ (point))) '(?\n ?\()))
                      (not (and (eq (char-before) ?.)
                                (char-after (1+ (point)))
-                               (not (eq ?w (char-syntax (char-after (1+ (point)))))))))
+                               (not (eq ?w (char-syntax (char-after (1+ (point))))))))
+                     (not (looking-at-p "\n\\(?:! \\|.+?:[0-9]+:\\)")))
             (delete-char 1)))
         (goto-char (marker-position (process-mark process)))
         ;; Determine current page
