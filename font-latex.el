@@ -426,8 +426,7 @@ variable `font-latex-fontify-sectioning'." ',num)
        'font-latex-sectioning-4-face)
      2 command)
     ("sectioning-5"
-     (("paragraph" "*[{") ("subparagraph" "*[{")
-      ("subsubparagraph" "*[{"))
+     (("paragraph" "*[{") ("subparagraph" "*[{"))
      (if (eq font-latex-fontify-sectioning 'color)
          'font-lock-type-face
        'font-latex-sectioning-5-face)
