@@ -1,6 +1,6 @@
 ;;; cancel.el --- AUCTeX style for `cancel.sty'  -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2021--2024 Free Software Foundation, Inc.
+;; Copyright (C) 2021--2026 Free Software Foundation, Inc.
 
 ;; Author: Arash Esbati <arash@gnu.org>
 ;; Maintainer: auctex-devel@gnu.org
@@ -24,16 +24,14 @@
 
 ;;; Commentary:
 
-;; This file adds support for `cancel.sty' v2.2 from 2013-04-12.
+;; This file adds support for `cancel.sty' v2.4 from 2026-12-01.
 
 ;;; Code:
 
 (require 'tex)
 
 ;; Silence the compiler:
-(declare-function font-latex-add-keywords
-                  "font-latex"
-                  (keywords class))
+(declare-function font-latex-add-keywords "font-latex" (keywords class))
 
 (TeX-add-style-hook
  "cancel"
@@ -42,6 +40,7 @@
     '("cancel"   "Expression")
     '("bcancel"  "Expression")
     '("xcancel"  "Expression")
+    '("hcancel"  "Expression")
     '("cancelto" "Value" "Expression")
     "CancelColor")
 
@@ -50,7 +49,8 @@
               (eq TeX-install-font-lock 'font-latex-setup))
      (font-latex-add-keywords '(("cancel"   "|{\\")
                                 ("bcancel"  "|{\\")
-                                ("xcancel"  "|{\\"))
+                                ("xcancel"  "|{\\")
+                                ("hcancel"  "|{\\"))
                               'textual)))
  TeX-dialect)
 
