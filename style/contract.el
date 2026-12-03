@@ -131,6 +131,8 @@
    ;; Tell RefTeX: This is semi fun since the \(Sub\)?Clause macros
    ;; don't have a mandatory argument which is needed by RefTeX in order
    ;; to parse the argument correctly, but it also better than nothing.
+   ;; Emacs 32.1 has some code where RefTeX grabs the context from the
+   ;; value given to the `title' key inside the optional argument.
    ;; Respect any additions to `reftex-section-levels' made by user:
    (and (bound-and-true-p reftex-mode)
         (boundp 'reftex-section-levels)
@@ -147,9 +149,9 @@
                                 ("DeclareNewJuraEnvironment" "{[{{"))
                               'function)
      (font-latex-add-keywords '(("Clause" "["))
-                              'sectioning-2)
+                              'sectioning-3)
      (font-latex-add-keywords '(("SubClause" "["))
-                              'sectioning-3)))
+                              'sectioning-4)))
  TeX-dialect)
 
 (defun LaTeX-contract-package-options-list ()
