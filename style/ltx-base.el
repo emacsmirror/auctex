@@ -34,9 +34,7 @@
 (require 'latex)
 
 ;; Silence the compiler:
-(declare-function font-latex-add-keywords
-                  "font-latex"
-                  (keywords class))
+(declare-function font-latex-add-keywords "font-latex" (keywords class))
 
 (defvar LaTeX-property-list '("abspage" "page" "pagenum" "label"
                               "title" "target" "pagetarget"
@@ -339,10 +337,10 @@
                                 ("AtBeginDocument" "")
                                 ("AtEndDocument"   "")
 
-                                ("DeclareKeys"              "[{")
-                                ("DeclareUnknownKeyHandler" "[{")
+                                ("DeclareKeys"              "[")
+                                ("DeclareUnknownKeyHandler" "[")
                                 ("ProcessKeyOptions"        "[")
-                                ("SetKeys"                  "[{")
+                                ("SetKeys"                  "[")
 
                                 ("RefUndefinedWarn" "{{")
                                 ("NewProperty" "{{{{")

@@ -1,6 +1,6 @@
 ;;; keyval.el --- AUCTeX style for `keyval.sty' version 1.15.  -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2022 Free Software Foundation, Inc.
+;; Copyright (C) 2022--2026 Free Software Foundation, Inc.
 
 ;; Author: Arash Esbati <arash@gnu.org>
 ;; Maintainer: auctex-devel@gnu.org
@@ -31,9 +31,7 @@
 (require 'tex)
 
 ;; Silence the compiler:
-(declare-function font-latex-add-keywords
-                  "font-latex"
-                  (keywords class))
+(declare-function font-latex-add-keywords "font-latex" (keywords class))
 
 (TeX-add-style-hook
  "keyval"
@@ -46,7 +44,7 @@
    (when (and (featurep 'font-latex)
               (eq TeX-install-font-lock 'font-latex-setup))
      (font-latex-add-keywords '(("define@key" "{{[")
-                                ("setkeys"    "{{"))
+                                ("setkeys"    "{"))
                               'function)))
  TeX-dialect)
 
