@@ -62,8 +62,9 @@
    ;; Add the macro to the parser:
    (TeX-auto-add-regexp LaTeX-contract-DeclareNewJuraEnvironment-regexp)
 
-   ;; Run the style hook for `scrkbase.sty':
-   (TeX-run-style-hooks "scrkbase")
+   ;; Run the style hooks for `scrkbase.sty' and `keyval.sty' since some
+   ;; options can only be set via \setkeys:
+   (TeX-run-style-hooks "scrkbase" "keyval")
 
    ;; Append new font elements to `LaTeX-KOMA-font-elements':
    (let ((elts '("Clause" "contract.Clause" "parnumber" "sentencenumber")))
