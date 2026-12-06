@@ -14,7 +14,10 @@
 - Add support for the new LaTeX macro =\strongemph= which is bound to
   =C-c C-f C-o=.
 - Add new support files =style/devicon.el=, =style/fontscale.el=,
-  =style/mfb-oldstyle.el=, =style/moreverb.el= and =style/typearea.el=.
+  =style/mfb-oldstyle.el=, =style/moreverb.el=, =style/transcript.el=
+  and =style/typearea.el=.  The behavior of =style/transcript.el= can be
+  controlled with the options ~LaTeX-transcript-label~ and
+  ~LaTeX-transcript-reftex-quick-id-key~.
 
 ** Changed
 

@@ -1,6 +1,6 @@
 ;;; tex-style.el --- Customizable variables for AUCTeX style files  -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2005-2025  Free Software Foundation, Inc.
+;; Copyright (C) 2005-2026  Free Software Foundation, Inc.
 
 ;; Author: Reiner Steib <Reiner.Steib@gmx.de>
 ;; Maintainer: auctex-devel@gnu.org
@@ -34,7 +34,7 @@
 ;; Note: We don't have any defcustom in plain TeX style files yet.  Else we
 ;; should also create a TeX-style group.
 
-;; Common
+;;; Common
 
 (defcustom LaTeX-reftex-ref-style-auto-activate t
   "Whether to activate automatically RefTeX reference styles."
@@ -44,7 +44,7 @@
   "Whether to activate automatically RefTeX citation format."
   :type 'boolean)
 
-;; style/amsmath.el
+;;; style/amsmath.el
 
 (defcustom LaTeX-amsmath-label nil
   "Default prefix to amsmath equation labels.
@@ -56,7 +56,7 @@ Amsmath equations include \"align\", \"alignat\", \"xalignat\",
   :type '(choice (const :tag "Use `LaTeX-equation-label'" nil)
                  (string)))
 
-;; style/beamer.el
+;;; style/beamer.el
 
 (defcustom LaTeX-beamer-section-labels-flag nil
   "If non-nil section labels are added."
@@ -217,7 +217,7 @@ It can be a list of themes or a function.  If it is the symbol
              :tag "Other"
              (string)))))
 
-;; style/biblatex.el
+;;; style/biblatex.el
 
 (defvar-local LaTeX-biblatex-use-Biber t
   "Whether to use Biber with biblatex.
@@ -226,14 +226,14 @@ This variable is intended to be used as a file local variable to
 override the autodetection of the biblatex backend.")
 (put 'LaTeX-biblatex-use-Biber 'safe-local-variable #'booleanp)
 
-;; style/catchfilebetweentags.el
+;;; style/catchfilebetweentags.el
 
 (defcustom LaTeX-catchfilebetweentags-use-numeric-label t
   "If non-nil, insert automatic numerical labels.
 Otherwise the prompt asks for a label name."
   :type 'boolean)
 
-;; style/comment.el
+;;; style/comment.el
 
 (defcustom LaTeX-comment-env-list '("comment")
   "List of environment names defined with comment.sty.
@@ -241,7 +241,7 @@ Setting this variable does not take effect unless you
 reinitialize affected buffers."
   :type '(repeat string))
 
-;; style/csquotes.el
+;;; style/csquotes.el
 
 (defcustom LaTeX-csquotes-quote-after-quote nil
   "Initial value of `TeX-quote-after-quote' for `csquotes.el'."
@@ -261,7 +261,7 @@ any language-specific setting) only if both `LaTeX-csquotes-open-quote'
 and `LaTeX-csquotes-close-quote' are non-empty strings."
   :type 'string)
 
-;; style/emp.el
+;;; style/emp.el
 
 (defcustom LaTeX-write18-enabled-p t
   "If non-nil, insert automatically the \\write18 calling metapost.
@@ -269,7 +269,7 @@ When disabled, you have to use mpost on the mp files automatically
 produced by emp.sty and then re-LaTeX the document."
   :type 'boolean)
 
-;; style/exam.el
+;;; style/exam.el
 
 (defcustom LaTeX-exam-reftex-quick-id-key ?x
   "Unique letter identifying exam class macros in RefTeX.
@@ -283,7 +283,7 @@ is initialized to ?x."
   "Default prefix to labels in environments of exam class."
   :type 'string)
 
-;; style/fancyvrb.el
+;;; style/fancyvrb.el
 
 (defcustom LaTeX-fancyvrb-chars nil
   "List of characters toggling verbatim mode.
@@ -307,7 +307,7 @@ your document actually defines shortverb chars using
   :type '(repeat character)
   :safe #'listp)
 
-;; style/fontspec.el
+;;; style/fontspec.el
 
 (defcustom LaTeX-fontspec-arg-font-search t
   "If `LaTeX-fontspec-arg-font' should search for fonts.
@@ -385,13 +385,13 @@ Inserting the subdirectory in the filename (as
                                          (TeX-master-directory))))
                  (function :tag "other")))
 
-;; style/ltx-talk.el
+;;; style/ltx-talk.el
 
 (defcustom LaTeX-ltx-talk-item-overlay-flag t
   "If non-nil, prompt for an overlay in itemize-like environments."
   :type 'boolean)
 
-;; style/revtex4-2.el
+;;; style/revtex4-2.el
 
 (defcustom LaTeX-revtex4-2-video-label "vid:"
   "Default prefix to labels in video environments of REVTeX4-2 class."
@@ -406,7 +406,7 @@ new references with `reftex-reference'.  It must be unique.  It
 is initialized to ?v."
   :type 'character)
 
-;; style/shortvrb.el
+;;; style/shortvrb.el
 
 (defcustom LaTeX-shortvrb-chars nil
   "List of characters toggling verbatim mode.
@@ -430,7 +430,7 @@ your document actually defines shortvrb chars using
   :type '(repeat character)
   :safe #'listp)
 
-;; style/splitidx.el
+;;; style/splitidx.el
 
 (defcustom LaTeX-splitidx-sindex-reftex-quick-id-key ?s
   "Unique letter identifying \"\\sindex\" macro in RefTeX.
@@ -441,12 +441,32 @@ must be unique.  It is initialized to ?s when added to
 `reftex-index-macros'."
   :type 'character)
 
-;; style/tikz.el
+;;; style/tikz.el
 
 (defcustom TeX-TikZ-point-name-regexp
   "(\\([A-Za-z0-9]+\\))"
   "A regexp that matches TikZ names."
   :type 'regexp)
+
+;;; style/transcript.el
+
+(defcustom LaTeX-transcript-label "trx:"
+  "Default prefix to labels in transcript environment."
+  :group 'LaTeX-label
+  :type 'string
+  :package-version '(auctex . "14.2.1"))
+
+(defcustom LaTeX-transcript-reftex-quick-id-key ?X
+  "Unique letter identifying \"transcript\" environment in RefTeX.
+
+A character argument for quick identification when RefTeX inserts new
+references with `reftex-reference'.  It must be unique.  It is
+initialized to ?X.
+
+The value nil disables addition of \"transcript\" environment to RefTeX."
+  :type '(choice (const     :tag "Disable" nil)
+                 (character :tag "Character"))
+  :package-version '(auctex . "14.2.1"))
 
 ;; Don't look for file-local variables before this line, so that the
 ;; example in the docstring of `LaTeX-shortvrb-chars' isn't picked up.
