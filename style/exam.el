@@ -1,6 +1,6 @@
 ;;; exam.el --- AUCTeX style for the (LaTeX) exam class  -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2016--2024 Free Software Foundation, Inc.
+;; Copyright (C) 2016--2026 Free Software Foundation, Inc.
 
 ;; Author: Uwe Brauer <oub@mat.ucm.es>
 ;; Created: 2016-03-06
@@ -34,10 +34,7 @@
 (require 'latex)
 
 ;; Silence the compiler:
-(declare-function font-latex-add-keywords
-                  "font-latex"
-                  (keywords class))
-
+(declare-function font-latex-add-keywords "font-latex" (keywords class))
 (defvar LaTeX-article-class-options)
 
 (defvar LaTeX-exam-class-options
@@ -86,8 +83,10 @@ Arguments NAME and TYPE are the same as for the function
        ;; to AUCTeX
        (add-to-list 'LaTeX-label-alist
                     (cons env 'LaTeX-exam-label))
-       ;; to RefTeX with `reftex-add-label-environments'
-       (when (fboundp 'reftex-add-label-environments)
+       ;; to RefTeX with `reftex-add-label-environments' only if
+       ;; `LaTeX-exam-reftex-quick-id-key' in non-nil:
+       (when (and (fboundp 'reftex-add-label-environments)
+                  (bound-and-true-p LaTeX-exam-reftex-quick-id-key))
          (reftex-add-label-environments
           `((,env ,LaTeX-exam-reftex-quick-id-key ,LaTeX-exam-label
                   "~\\ref{%s}" nil

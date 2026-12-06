@@ -33,11 +33,8 @@
 (require 'latex)
 
 ;; Silence the compiler:
-(declare-function font-latex-add-keywords
-                  "font-latex"
-                  (keywords class))
-(declare-function font-latex-set-syntactic-keywords
-                  "font-latex")
+(declare-function font-latex-add-keywords "font-latex" (keywords class))
+(declare-function font-latex-set-syntactic-keywords "font-latex")
 (defvar LaTeX-natbib-package-options)
 (defvar LaTeX-url-package-options)
 
@@ -173,8 +170,10 @@ provided by REVTeX class."
                 (cons "video" 'LaTeX-revtex4-2-video-label)
                 t)
 
-   ;; Tell RefTeX about `video' environment:
-   (when (fboundp 'reftex-add-label-environments)
+   ;; Tell RefTeX about `video' environment only if
+   ;; `LaTeX-revtex4-2-video-reftex-quick-id-key' is non-nil:
+   (when (and (fboundp 'reftex-add-label-environments)
+              (bound-and-true-p LaTeX-revtex4-2-video-reftex-quick-id-key))
      (reftex-add-label-environments
       `(("video"
          ,LaTeX-revtex4-2-video-reftex-quick-id-key

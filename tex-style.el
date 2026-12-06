@@ -274,10 +274,13 @@ produced by emp.sty and then re-LaTeX the document."
 (defcustom LaTeX-exam-reftex-quick-id-key ?x
   "Unique letter identifying exam class macros in RefTeX.
 
-A character argument for quick identification when RefTeX inserts
-new references with `reftex-reference'.  It must be unique.  It
-is initialized to ?x."
-  :type 'character)
+A character argument for quick identification when RefTeX inserts new
+references with `reftex-reference'.  It must be unique.  It is
+initialized to ?x.
+
+The value nil disables addition of \"questions\" environment to RefTeX."
+  :type '(choice (const     :tag "Disable" nil)
+                 (character :tag "Character")))
 
 (defcustom LaTeX-exam-label "exm:"
   "Default prefix to labels in environments of exam class."
@@ -401,10 +404,13 @@ Inserting the subdirectory in the filename (as
 (defcustom LaTeX-revtex4-2-video-reftex-quick-id-key ?v
   "Unique letter identifying \"video\" environment in RefTeX.
 
-A character argument for quick identification when RefTeX inserts
-new references with `reftex-reference'.  It must be unique.  It
-is initialized to ?v."
-  :type 'character)
+A character argument for quick identification when RefTeX inserts new
+references with `reftex-reference'.  It must be unique.  It is
+initialized to ?v.
+
+The value nil disables addition of \"video\" environment to RefTeX."
+  :type '(choice (const     :tag "Disable" nil)
+                 (character :tag "Character")))
 
 ;;; style/shortvrb.el
 
@@ -435,11 +441,13 @@ your document actually defines shortvrb chars using
 (defcustom LaTeX-splitidx-sindex-reftex-quick-id-key ?s
   "Unique letter identifying \"\\sindex\" macro in RefTeX.
 
-A character argument for quick identification of \"\\sindex\"
-when RefTeX inserts new index entries with `reftex-index'.  It
-must be unique.  It is initialized to ?s when added to
-`reftex-index-macros'."
-  :type 'character)
+A character argument for quick identification of \"\\sindex\" when
+RefTeX inserts new index entries with `reftex-index'.  It must be
+unique.  It is initialized to ?s when added to `reftex-index-macros'.
+
+The value nil disables addition of \"sindex\" macro to RefTeX."
+  :type '(choice (const     :tag "Disable" nil)
+                 (character :tag "Character")))
 
 ;;; style/tikz.el
 

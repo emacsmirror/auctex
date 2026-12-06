@@ -1,6 +1,6 @@
 ;;; splitidx.el --- AUCTeX style for `splitidx.sty' (v1.2a)  -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2016--2023 Free Software Foundation, Inc.
+;; Copyright (C) 2016--2026 Free Software Foundation, Inc.
 
 ;; Author: Arash Esbati <arash@gnu.org>
 ;; Maintainer: auctex-devel@gnu.org
@@ -38,13 +38,14 @@
 ;;
 ;;     (setq reftex-index-macros '(("\\sindex[]{*}" 1 ?s "" nil t)))
 ;;
-;; To make things more user friendly, this style does not hard-code
-;; the key `?s' and offers a customizable variable called
-;; `LaTeX-splitidx-sindex-reftex-quick-id-key'.  Customize this
-;; variable to another unique key if you have other preference.  Also
-;; note the integer 1 after "\\sindex[]{*}".  This tells RefTeX to
-;; look in first optional argument to find out which index the entry
-;; belongs to.  If omitted, RefTeX puts the index entry into "idx".
+;; To make things more user friendly, this style does not hard-code the
+;; key `?s' and offers a customizable variable called
+;; `LaTeX-splitidx-sindex-reftex-quick-id-key'.  Customize this variable
+;; to another unique key if you have other preference, or nil to disable
+;; this feature.  Also note the integer 1 after "\\sindex[]{*}".  This
+;; tells RefTeX to look in first optional argument to find out which
+;; index the entry belongs to.  If omitted, RefTeX puts the index entry
+;; into "idx".
 
 ;; `splitidx.sty' provides also the option `idxcommands' where a
 ;; command with the name of the <shortcut> is defined for each
@@ -220,8 +221,10 @@
    (add-to-list 'TeX-complete-list
                 '("|see{\\([^{}\n\r]*\\)" 1 LaTeX-index-entry-list))
 
-   ;; Tell RefTeX with `reftex-add-index-macros'
-   (when (fboundp 'reftex-add-index-macros)
+   ;; Tell RefTeX with `reftex-add-index-macros' only when
+   ;; `LaTeX-splitidx-sindex-reftex-quick-id-key' is non-nil:
+   (when (and (fboundp 'reftex-add-index-macros)
+              (bound-and-true-p LaTeX-splitidx-sindex-reftex-quick-id-key))
      (reftex-add-index-macros
       `(("\\sindex[]{*}" 1 ,LaTeX-splitidx-sindex-reftex-quick-id-key "" nil t))))
 
