@@ -623,7 +623,7 @@ use."
            (11 (font-latex-matched-face 11) append t)))
         ((eq type 'noarg)
          `(,(intern (concat prefix name))
-           (0 ,face)))
+           (0 ,face append t)))
         ((eq type 'declaration)
          `(,(intern (concat prefix name))
            (0 'font-latex-warning-face t t)
