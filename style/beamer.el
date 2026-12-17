@@ -1,6 +1,6 @@
 ;;; beamer.el --- AUCTeX style for the latex-beamer class  -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2003-2024  Free Software Foundation, Inc.
+;; Copyright (C) 2003-2026 Free Software Foundation, Inc.
 
 ;; Author: Thomas Baumann <thomas.baumann@ch.tum.de>
 ;; Maintainer: auctex-devel@gnu.org
@@ -32,10 +32,8 @@
 (require 'latex)
 
 ;; Silence the compiler:
-(declare-function font-latex-add-keywords
-                  "font-latex"
-                  (keywords class))
-(defvar LaTeX-hyperref-package-options-list)
+(declare-function font-latex-add-keywords "font-latex" (keywords class))
+(declare-function LaTeX-hyperref-package-options-list "hyperref" nil)
 (defvar LaTeX-color-package-options)
 (defvar LaTeX-xcolor-package-options)
 
@@ -623,7 +621,7 @@ also be a string.  Then the length of the string is used."
       ;; Take only the keys from `LaTeX-hyperref-package-options-list'
       ;; since a new alist doesn't make sense here and isn't
       ;; recognized as such:
-      ("hyperref" ,(mapcar #'car LaTeX-hyperref-package-options-list))
+      ("hyperref" ,(mapcar #'car (LaTeX-hyperref-package-options-list)))
       ("color" ,LaTeX-color-package-options)
       ("xcolor" ,LaTeX-xcolor-package-options)
       ("ucs") ("utf8x") ("utf8")

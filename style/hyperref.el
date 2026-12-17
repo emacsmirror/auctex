@@ -1,6 +1,6 @@
 ;;; hyperref.el --- AUCTeX style for `hyperref.sty' v6.83m  -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2008-2024 Free Software Foundation, Inc.
+;; Copyright (C) 2008-2026 Free Software Foundation, Inc.
 
 ;; Author: Ralf Angeli <angeli@caeruleus.net>
 ;; Maintainer: auctex-devel@gnu.org
@@ -32,127 +32,130 @@
 (require 'latex)
 
 ;; Silence the compiler:
-(declare-function font-latex-add-keywords
-                  "font-latex"
-                  (keywords class))
+(declare-function font-latex-add-keywords "font-latex" (keywords class))
+(declare-function font-latex-set-syntactic-keywords "font-latex")
+(declare-function LaTeX-color-definecolor-list "color" ())
+(declare-function LaTeX-xcolor-definecolor-list "xcolor" ())
 
-(declare-function font-latex-set-syntactic-keywords
-                  "font-latex")
-
-(defvar LaTeX-hyperref-package-options-list
-  '(;; See https://mirrors.ctan.org/macros/latex/contrib/hyperref/doc/hyperref-doc.html#x1-110005
-    ;; General options
-    ("draft" ("true" "false"))
-    ("final" ("true" "false"))
-    ("debug" ("true" "false"))
-    ("verbose" ("true" "false"))
-    ("implicit" ("true" "false"))
-    ("setpagesize" ("true" "false"))
-    ;; Options for destination names
-    ("destlabel" ("true" "false"))
-    ("hypertexnames" ("true" "false"))
-    ("naturalnames" ("true" "false"))
-    ("plainpages" ("true" "false"))
-    ;; Configuration options
-    ("raiselinks" ("true" "false"))
-    ("breaklinks" ("true" "false"))
-    ("pageanchor" ("true" "false"))
-    ("nesting" ("true" "false"))
-    ;; Backend drivers
-    ("driverfallback")
-    ("dvipdfm")
-    ("dvipdfmx")
-    ("dvips")
-    ("dvipsone")
-    ("dviwindo")
-    ("hypertex")
-    ("latex2html")
-    ("nativepdf")
-    ("pdfmark")
-    ("pdftex")
-    ("ps2pdf")
-    ("tex4ht")
-    ("textures")
-    ("vtex")
-    ("vtexpdfmark")
-    ("xetex")
-    ;; Extension options
-    ("extension")
-    ("hyperfigures" ("true" "false"))
-    ("backref" ("section" "slide" "page" "none" "false"))
-    ("pagebackref" ("true" "false"))
-    ("hyperindex" ("true" "false"))
-    ("hyperfootnotes" ("true" "false"))
-    ("encap")
-    ("linktocpage" ("true" "false"))
-    ("breaklinks" ("true" "false"))
-    ("colorlinks" ("true" "false"))
-    ("linkcolor")
-    ("anchorcolor")
-    ("citecolor")
-    ("filecolor")
-    ("menucolor")
-    ("runcolor")
-    ("urlcolor")
-    ("allcolors")
-    ("frenchlinks" ("true" "false"))
-    ("hidelinks")
-    ;; PDF-specific display options
-    ("bookmarks" ("true" "false"))
-    ("bookmarksopen" ("true" "false"))
-    ("bookmarksopenlevel")
-    ("bookmarksnumbered" ("true" "false"))
-    ("bookmarkstype")
-    ("CJKbookmarks" ("true" "false"))
-    ("pdfhighlight" ("/I" "/N" "/O" "/P"))
-    ("citebordercolor")
-    ("filebordercolor")
-    ("linkbordercolor")
-    ("menubordercolor")
-    ("runbordercolor")
-    ("urlbordercolor")
-    ("allbordercolors")
-    ("pdfborder")
-    ;; PDF display and information options
-    ("baseurl")
-    ("pdfpagemode" ("UseOutlines" "UseThumbs" "FullScreen" "UseOC" "UseAttachments"))
-    ("pdftitle")
-    ("pdfauthor")
-    ("pdfsubject")
-    ("pdfcreator")
-    ("pdfproducer")
-    ("pdfkeywords")
-    ("pdftrapped" ("True" "False" "Unknown"))
-    ("pdfinfo")
-    ("pdfview" ("XYZ" "Fit" "FitH" "FitV" "FitR" "FitB" "FitBH" "FitBV"))
-    ("pdfstartpage")
-    ("pdfstartview" ("XYZ" "Fit" "FitH" "FitV" "FitR" "FitB" "FitBH" "FitBV"))
-    ("pdfremotestartview" ("XYZ" "Fit" "FitH" "FitV" "FitR" "FitB" "FitBH" "FitBV"))
-    ("pdfpagescrop")
-    ("pdfcenterwindow" ("true" "false"))
-    ("pdfdirection" ("L2R" "R2L"))
-    ("pdfdisplaydoctitle" ("true" "false"))
-    ("pdfduplex" ("Simplex" "DuplexFlipShortEdge" "DuplexFlipLongEdge"))
-    ("pdffitwindow" ("true" "false"))
-    ("pdflang")
-    ("pdfmenubar" ("true" "false"))
-    ("pdfnewwindow" ("true" "false"))
-    ("pdfnonfullscreenpagemode" ("UseNone" "UseOutlines" "UseThumbs" "FullScreen" "UseOC" "UseAttachments"))
-    ("pdfnumcopies")
-    ("pdfpagelayout" ("SinglePage" "OneColumn" "TwoColumnLeft" "TwoColumnRight" "TwoPageLeft" "TwoPageRight"))
-    ("pdfpagelabels" ("true" "false"))
-    ("pdfpagetransition" ("Blinds" "Box" "Dissolve" "Glitter" "Split" "Wipe"))
-    ("pdfpicktraybypdfsize" ("true" "false"))
-    ("pdfprintarea" ("MediaBox" "CropBox" "BleedBox" "TrimBox" "ArtBox"))
-    ("pdfprintclip" ("MediaBox" "CropBox" "BleedBox" "TrimBox" "ArtBox"))
-    ("pdfprintpagerange")
-    ("pdfprintscaling" ("AppDefault" "None"))
-    ("pdftoolbar" ("true" "false"))
-    ("pdfviewarea" ("MediaBox" "CropBox" "BleedBox" "TrimBox" "ArtBox"))
-    ("pdfviewclip" ("MediaBox" "CropBox" "BleedBox" "TrimBox" "ArtBox"))
-    ("pdfwindowui" ("true" "false"))
-    ("unicode" ("true" "false")))
-  "Package options for the hyperref package.")
+(defun LaTeX-hyperref-package-options-list ()
+  "Return an alist with package options for the hyperref package."
+  (let ((cols (cond ((member "xcolor" (TeX-style-list))
+                     (mapcar #'car (LaTeX-xcolor-definecolor-list)))
+                    ((member "color" TeX-active-styles)
+                     (mapcar #'car (LaTeX-color-definecolor-list)))
+                    (t nil))))
+    (append
+     `(("linkcolor"   ,cols)
+       ("anchorcolor" ,cols)
+       ("citecolor"   ,cols)
+       ("filecolor"   ,cols)
+       ("menucolor"   ,cols)
+       ("runcolor"    ,cols)
+       ("urlcolor"    ,cols)
+       ("allcolors"   ,cols))
+     '(;; General options
+       ("draft" ("true" "false"))
+       ("final" ("true" "false"))
+       ("debug" ("true" "false"))
+       ("verbose" ("true" "false"))
+       ("implicit" ("true" "false"))
+       ("setpagesize" ("true" "false"))
+       ;; Options for destination names
+       ("destlabel" ("true" "false"))
+       ("hypertexnames" ("true" "false"))
+       ("naturalnames" ("true" "false"))
+       ("plainpages" ("true" "false"))
+       ;; Configuration options
+       ("raiselinks" ("true" "false"))
+       ("breaklinks" ("true" "false"))
+       ("pageanchor" ("true" "false"))
+       ("nesting" ("true" "false"))
+       ;; Backend drivers
+       ("driverfallback")
+       ("dvipdfm")
+       ("dvipdfmx")
+       ("dvips")
+       ("dvipsone")
+       ("dviwindo")
+       ("hypertex")
+       ("latex2html")
+       ("nativepdf")
+       ("pdfmark")
+       ("pdftex")
+       ("ps2pdf")
+       ("tex4ht")
+       ("textures")
+       ("vtex")
+       ("vtexpdfmark")
+       ("xetex")
+       ;; Extension options
+       ("extension")
+       ("hyperfigures" ("true" "false"))
+       ("backref" ("section" "slide" "page" "none" "false"))
+       ("pagebackref" ("true" "false"))
+       ("hyperindex" ("true" "false"))
+       ("hyperfootnotes" ("true" "false"))
+       ("encap")
+       ("linktocpage" ("true" "false"))
+       ("breaklinks" ("true" "false"))
+       ("colorlinks" ("true" "false"))
+       ("frenchlinks" ("true" "false"))
+       ("hidelinks")
+       ;; PDF-specific display options
+       ("bookmarks" ("true" "false"))
+       ("bookmarksopen" ("true" "false"))
+       ("bookmarksopenlevel")
+       ("bookmarksnumbered" ("true" "false"))
+       ("bookmarkstype")
+       ("CJKbookmarks" ("true" "false"))
+       ("pdfhighlight" ("/I" "/N" "/O" "/P"))
+       ("citebordercolor")
+       ("filebordercolor")
+       ("linkbordercolor")
+       ("menubordercolor")
+       ("runbordercolor")
+       ("urlbordercolor")
+       ("allbordercolors")
+       ("pdfborder")
+       ;; PDF display and information options
+       ("baseurl")
+       ("pdfpagemode" ("UseOutlines" "UseThumbs" "FullScreen" "UseOC" "UseAttachments"))
+       ("pdftitle")
+       ("pdfauthor")
+       ("pdfsubject")
+       ("pdfcreator")
+       ("pdfproducer")
+       ("pdfkeywords")
+       ("pdftrapped" ("True" "False" "Unknown"))
+       ("pdfinfo")
+       ("pdfview" ("XYZ" "Fit" "FitH" "FitV" "FitR" "FitB" "FitBH" "FitBV"))
+       ("pdfstartpage")
+       ("pdfstartview" ("XYZ" "Fit" "FitH" "FitV" "FitR" "FitB" "FitBH" "FitBV"))
+       ("pdfremotestartview" ("XYZ" "Fit" "FitH" "FitV" "FitR" "FitB" "FitBH" "FitBV"))
+       ("pdfpagescrop")
+       ("pdfcenterwindow" ("true" "false"))
+       ("pdfdirection" ("L2R" "R2L"))
+       ("pdfdisplaydoctitle" ("true" "false"))
+       ("pdfduplex" ("Simplex" "DuplexFlipShortEdge" "DuplexFlipLongEdge"))
+       ("pdffitwindow" ("true" "false"))
+       ("pdflang")
+       ("pdfmenubar" ("true" "false"))
+       ("pdfnewwindow" ("true" "false"))
+       ("pdfnonfullscreenpagemode" ("UseNone" "UseOutlines" "UseThumbs" "FullScreen" "UseOC" "UseAttachments"))
+       ("pdfnumcopies")
+       ("pdfpagelayout" ("SinglePage" "OneColumn" "TwoColumnLeft" "TwoColumnRight" "TwoPageLeft" "TwoPageRight"))
+       ("pdfpagelabels" ("true" "false"))
+       ("pdfpagetransition" ("Blinds" "Box" "Dissolve" "Glitter" "Split" "Wipe"))
+       ("pdfpicktraybypdfsize" ("true" "false"))
+       ("pdfprintarea" ("MediaBox" "CropBox" "BleedBox" "TrimBox" "ArtBox"))
+       ("pdfprintclip" ("MediaBox" "CropBox" "BleedBox" "TrimBox" "ArtBox"))
+       ("pdfprintpagerange")
+       ("pdfprintscaling" ("AppDefault" "None"))
+       ("pdftoolbar" ("true" "false"))
+       ("pdfviewarea" ("MediaBox" "CropBox" "BleedBox" "TrimBox" "ArtBox"))
+       ("pdfviewclip" ("MediaBox" "CropBox" "BleedBox" "TrimBox" "ArtBox"))
+       ("pdfwindowui" ("true" "false"))
+       ("unicode" ("true" "false"))))))
 
 (defvar LaTeX-hyperref-href-options
   '(("pdfremotestartview" ("XYZ" "Fit" "FitH" "FitV" "FitR" "FitB" "FitBH" "FitBV"))
@@ -162,7 +165,6 @@
     ("nextactionraw"))
   "Key=value options for href macro of the hyperref package.")
 
-;; See https://mirrors.ctan.org/macros/latex/contrib/hyperref/doc/hyperref-doc.html#x1-600009.2
 (defvar LaTeX-hyperref-forms-options
   '(("accesskey")
     ("align"          ("0" "1" "2"))
@@ -218,12 +220,19 @@
 (TeX-add-style-hook
  "hyperref"
  (lambda ()
-   ;; hyperref loads nameref and url (+ some other packages which do not have
-   ;; style hooks)
+   ;; hyperref loads nameref and url (+ some other packages which do not
+   ;; have style hooks)
    (TeX-run-style-hooks "url" "nameref")
 
+   ;; hyperref loads color with the option "colorlinks".  We also check
+   ;; if "xcolor" is loaded by the user before loading "color":
+   (and (or (LaTeX-provided-package-options-member "hyperref" "colorlinks")
+            (LaTeX-provided-package-options-member "hyperref" "colorlinks=true"))
+        (not (member "xcolor" (TeX-style-list)))
+        (TeX-run-style-hooks "color"))
+
    (TeX-add-symbols
-    '("hypersetup" (TeX-arg-key-val LaTeX-hyperref-package-options-list))
+    '("hypersetup" (TeX-arg-key-val (LaTeX-hyperref-package-options-list)))
     '("href" [TeX-arg-key-val LaTeX-hyperref-href-options] "URL" "Text")
     ;; Completion for \url is provided via url.el.  Hence the entry in
     ;; this style is commented:
@@ -272,8 +281,7 @@
     ;; The macro version of the 'Form' environment:
     '("Form" 0))
 
-   ;; Form fields must be inside a "Form"-env, one per file is allowed, cf.
-   ;; https://mirrors.ctan.org/macros/latex/contrib/hyperref/doc/hyperref-doc.html#x1-590009.1
+   ;; Form fields must be inside a "Form"-env, one per file is allowed.
    (LaTeX-add-environments
     '("Form" LaTeX-env-args [TeX-arg-key-val (("action")
                                               ("encoding" ("html"))
@@ -348,6 +356,6 @@
 
 (defun LaTeX-hyperref-package-options ()
   "Read the hyperref package options from the user."
-  (TeX-read-key-val t LaTeX-hyperref-package-options-list))
+  (TeX-read-key-val t (LaTeX-hyperref-package-options-list)))
 
 ;;; hyperref.el ends here
