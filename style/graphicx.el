@@ -1,6 +1,6 @@
 ;;; graphicx.el --- AUCTeX style file for graphicx.sty  -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2000--2024 by Free Software Foundation, Inc.
+;; Copyright (C) 2000--2026 Free Software Foundation, Inc.
 
 ;; Author: Ryuichi Arafune <arafune@debian.org>
 ;; Created: 1999/3/20
@@ -32,14 +32,11 @@
 
 ;;; Code:
 
-(require 'crm)
 (require 'tex)
 (require 'latex)
 
 ;; Silence the compiler:
-(declare-function font-latex-add-keywords
-                  "font-latex"
-                  (keywords class))
+(declare-function font-latex-add-keywords "font-latex" (keywords class))
 
 (defvar LaTeX-graphicx-key-val-options
   '(("bb")
@@ -89,71 +86,66 @@ key=vals."
   '("eps" "mps" "EPS")
   "List of extensions for image files supported by \"dvips\".")
 
+;; From pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
 (defvar LaTeX-includegraphics-pdftex-extensions
   '("png" "pdf" "jpg" "jpeg" "jbig2" "jb2" "mps"
     "PNG" "PDF" "JPG" "JPEG" "JBIG2" "JB2")
   "List of extensions for image files supported by \"pdftex\" and \"luatex\".")
 
+;; From xetex.def 2025/11/01 v5.0p Graphics/color driver for xetex
 (defvar LaTeX-includegraphics-xetex-extensions
-  '("pdf" "eps" "mps" "ps" "png" "jpg" "jpeg" "jp2" "jpf"
-    "PDF" "EPS" "MPS" "PS" "PNG" "JPG" "JPEG" "JP2" "JPF"
-    "bmp" "pict" "psd" "mac" "tga" "gif" "tif" "tiff"
-    "BMP" "PICT" "PSD" "MAC" "TGA" "GIF" "TIF" "TIFF")
+  '("pdf" "ai" "eps" "mps" "ps" "png" "jpg" "jpeg" "jp2" "jpf" "bmp"
+    "PDF" "AI" "EPS" "MPS" "PS" "PNG" "JPG" "JPEG" "JP2" "JPF" "BMP")
   "List of extensions for image files supported by \"xetex\".")
 
 (defun LaTeX-includegraphics-extensions-list ()
   "Return appropriate extensions for input files to \\includegraphics.
 Return value is a list of regexps."
   (let ((temp (copy-sequence LaTeX-includegraphics-extensions)))
-    (cond (;; 'default TeX-engine:
-           (eq TeX-engine 'default)
-           (if ;; we want to produce a pdf
-               (if TeX-PDF-mode
-                   ;; Return t if default compiler produces PDF,
-                   ;; nil for "Dvips" or "Dvipdfmx"
-                   (not (TeX-PDF-from-DVI))
-                 ;; t if pdftex is used in dvi-mode
-                 TeX-DVI-via-PDFTeX)
-               ;; We're using pdflatex in pdf-mode
-               (TeX-delete-duplicate-strings
-                (append LaTeX-includegraphics-pdftex-extensions
-                        temp))
-             ;; We're generating a .dvi to process with dvips or dvipdfmx
-             (progn
-               ;; dvipdfmx can handle jpeg, pdf and png for image formats.
-               (unless (and TeX-PDF-mode
-                            (string= (TeX-PDF-from-DVI) "Dvipdfmx"))
+    (pcase TeX-engine
+      ('default (if (if TeX-PDF-mode     ;; we want to produce a pdf
+                        ;; Return t if default compiler produces PDF,
+                        ;; nil for "Dvips" or "Dvipdfmx"
+                        (not (TeX-PDF-from-DVI))
+                      ;; t if pdftex is used in dvi-mode
+                      TeX-DVI-via-PDFTeX)
+                    ;; We're using pdflatex in pdf-mode
+                    (TeX-delete-duplicate-strings
+                     (append LaTeX-includegraphics-pdftex-extensions
+                             temp))
+                  ;; We're generating a .dvi to process with dvips or
+                  ;; dvipdfmx: dvipdfmx can handle jpeg, pdf and png for
+                  ;; image formats.
+                  (unless (and TeX-PDF-mode
+                               (string= (TeX-PDF-from-DVI) "Dvipdfmx"))
+                    (dolist (x '("jpe?g" "pdf" "png"))
+                      (setq temp (delete x temp))))
+                  (TeX-delete-duplicate-strings
+                   (append LaTeX-includegraphics-dvips-extensions
+                           temp))))
+      ;; Running luatex in pdf or dvi-mode:
+      ('luatex (if TeX-PDF-mode
+                   (TeX-delete-duplicate-strings
+                    (append LaTeX-includegraphics-pdftex-extensions
+                            temp))
                  (dolist (x '("jpe?g" "pdf" "png"))
-                   (setq temp (delete x temp))))
-               (TeX-delete-duplicate-strings
-                (append LaTeX-includegraphics-dvips-extensions
-                        temp)))))
-          ;; Running luatex in pdf or dvi-mode:
-          ((eq TeX-engine 'luatex)
-           (if TeX-PDF-mode
-               (TeX-delete-duplicate-strings
-                (append LaTeX-includegraphics-pdftex-extensions
-                        temp))
-             (progn
-               (dolist (x '("jpe?g" "pdf" "png"))
-                 (setq temp (delete x temp)))
-               (TeX-delete-duplicate-strings
-                (append LaTeX-includegraphics-dvips-extensions
-                        temp)))))
-          ;; Running xetex in any mode:
-          ((eq TeX-engine 'xetex)
-           (TeX-delete-duplicate-strings
-            (append LaTeX-includegraphics-xetex-extensions
-                    temp)))
-          ;; For anything else
-          (t
-           (if (and TeX-PDF-mode
-                    (string= (TeX-PDF-from-DVI) "Dvipdfmx"))
-               ;; dvipdfmx can handle the same image formats as dvips.
-               (TeX-delete-duplicate-strings
-                (append LaTeX-includegraphics-dvips-extensions
-                        temp))
-             temp)))))
+                   (setq temp (delete x temp)))
+                 (TeX-delete-duplicate-strings
+                  (append LaTeX-includegraphics-dvips-extensions
+                          temp))))
+      ;; Running xetex in any mode:
+      ('xetex (TeX-delete-duplicate-strings
+               (append LaTeX-includegraphics-xetex-extensions
+                       temp)))
+      ;; For anything else
+      (_ (if (and TeX-PDF-mode
+                  (string= (TeX-PDF-from-DVI) "Dvipdfmx"))
+             ;; dvipdfmx can handle the same image formats as xetex, see:
+             ;; dvipdfmx.def 2025/09/29 v5.0n Graphics/color driver for dvipdfmx
+             (TeX-delete-duplicate-strings
+              (append LaTeX-includegraphics-xetex-extensions
+                      temp))
+           temp)))))
 
 (defun LaTeX-includegraphics-extensions (&optional list)
   "Return appropriate extensions for input files to \\includegraphics.
